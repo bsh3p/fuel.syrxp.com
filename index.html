@@ -367,14 +367,11 @@ const VEHICLE = { tankL: 60, consumption: 0.086, detourCostPerKm: 5 };
 const OSRM_BASE = 'https://router.project-osrm.org';
 const OSRM_TIMEOUT = 8000;
 
-const FPD_TOKEN = 'FPDAPI SubscriberToken=b834e26a-0dfa-46b2-a749-089c31046a4e';
-const FPD_BASE = 'https://fppdirectapi-prod.fuelpricesqld.com.au';
-const FPD_COUNTRY = 21; // Australia
-const FPD_REGION_LEVEL = 3; // State
-const FPD_REGION_ID = 1; // QLD
-const ULP95_FUEL_ID = 5;
-// Data is fetched from a periodically-refreshed JSON file (same origin, no CORS)
-const DATA_URL = 'data/stations.json';
+// Prices come from the fuel-prices Cloudflare Worker (route fuel.syrxp.com/api/*),
+// which refreshes ULP95 prices from the Fuel Prices QLD API every 30 minutes.
+// The old repo file is only a fallback if the Worker can't be reached.
+const DATA_URL = '/api/stations.json';
+const FALLBACK_DATA_URL = 'data/stations.json';
 
 // ════════════ STATE ════════════
 let userLoc = null;
@@ -658,7 +655,8 @@ async function fetchStations(lat, lon) {
 
   // Fetch fresh data if cache expired
   if (!stationsData) {
-    const res = await fetch(DATA_URL + '?_=' + Date.now());
+    let res = await fetch(DATA_URL + '?_=' + Date.now(), { credentials: 'same-origin' }).catch(() => null);
+    if (!res || !res.ok) res = await fetch(FALLBACK_DATA_URL + '?_=' + Date.now());
     if (!res.ok) throw new Error('Data fetch: ' + res.status);
     stationsData = await res.json();
     try {

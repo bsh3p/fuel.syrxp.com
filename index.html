@@ -1,272 +1,277 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en-AU" data-theme="system">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#11141a">
 <title>Fuel Finder — Brisbane ULP95</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3C%21--%20Pump%20body%20--%3E%0A%20%20%3Crect%20x%3D%2214%22%20y%3D%226%22%20width%3D%2236%22%20height%3D%2250%22%20rx%3D%226%22%20fill%3D%22%23cbd5e1%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%221.5%22/%3E%0A%20%20%3C%21--%20Screen%20--%3E%0A%20%20%3Crect%20x%3D%2220%22%20y%3D%2212%22%20width%3D%2224%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22%231e293b%22/%3E%0A%20%20%3C%21--%20Display%20digits%20--%3E%0A%20%20%3Crect%20x%3D%2224%22%20y%3D%2216%22%20width%3D%2216%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%2310b981%22%20opacity%3D%22.7%22/%3E%0A%20%20%3C%21--%20Hose%20--%3E%0A%20%20%3Cpath%20d%3D%22M48%2032%20Q54%2024%2062%2018%22%20fill%3D%22none%22%20stroke%3D%22%23475569%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3C%21--%20Nozzle%20handle%20--%3E%0A%20%20%3Crect%20x%3D%2252%22%20y%3D%2218%22%20width%3D%2212%22%20height%3D%2220%22%20rx%3D%223%22%20fill%3D%22%23334155%22/%3E%0A%20%20%3C%21--%20Nozzle%20spout%20--%3E%0A%20%20%3Cpath%20d%3D%22M58%2038%20L64%2042%20L62%2046%22%20fill%3D%22none%22%20stroke%3D%22%2364748b%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-/* ════════════ CSS VARIABLES — THEME SYSTEM ════════════ */
-:root, [data-theme="dark"] { --bg: #0b0e14; --surface: #141820; --card: #1c2130; --border: #2a3040; --text: #e8ecf4; --text-dim: #8892a8; --text-muted: #5a6478; --green: #34d399; --yellow: #fbbf24; --red: #f87171; --accent: #60a5fa; --toast-bg: #7f1d1d; --toast-text: #fca5a5; --toast-border: #991b1b; --shadow: rgba(0,0,0,0.5); --color-save: #f59e0b; }
-[data-theme="light"] { --bg: #f4f6f9; --surface: #ffffff; --card: #eef1f6; --border: #d0d5dd; --text: #1a1d24; --text-dim: #5a6478; --text-muted: #9aa2b0; --green: #059669; --yellow: #d97706; --red: #dc2626; --accent: #2563eb; --toast-bg: #fee2e2; --toast-text: #991b1b; --toast-border: #fecaca; --shadow: rgba(0,0,0,0.1); --color-save: #d97706; }
-@media (prefers-color-scheme: light) { [data-theme="system"] { --bg: #f4f6f9; --surface: #ffffff; --card: #eef1f6; --border: #d0d5dd; --text: #1a1d24; --text-dim: #5a6478; --text-muted: #9aa2b0; --green: #059669; --yellow: #d97706; --red: #dc2626; --accent: #2563eb; --toast-bg: #fee2e2; --toast-text: #991b1b; --toast-border: #fecaca; --shadow: rgba(0,0,0,0.1); --color-save: #d97706; } }
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); }
-button { font-family: inherit; }
-input { font-family: inherit; }
-/* Min tap targets for mobile */
-button, .clickable { min-height: 44px; }
-
-/* ════════════ LANDING ════════════ */
-#landing { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); padding: 32px 20px; gap: 16px; transition: opacity 0.3s; }
-#landing.hidden { opacity: 0; pointer-events: none; }
-#landing h1 { font-size: 24px; font-weight: 700; text-align: center; }
-#landing p { font-size: 14px; color: var(--text-dim); text-align: center; max-width: 280px; line-height: 1.5; }
-.landing-btn { width: 100%; max-width: 320px; padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 17px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 12px; }
-.landing-btn:hover { background: var(--card); border-color: var(--accent); }
-.landing-btn .icon { font-size: 28px; }
-.landing-btn .sub { font-size: 12px; color: var(--text-dim); font-weight: 400; margin-top: 2px; }
-#settings-gear { position: absolute; top: 16px; right: 16px; background: none; border: none; color: var(--text-dim); font-size: 24px; cursor: pointer; z-index: 11; padding: 8px; }
-#settings-gear:hover { color: var(--text); }
-
-#enroute-container { width: 100%; max-width: 320px; }
-#enroute-btn.hidden { display: none; }
-#landing-dest-wrap { display: none; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-#landing-dest-wrap.visible { display: flex; align-items: stretch; }
-#landing-dest-wrap:focus-within { border-color: var(--accent); }
-#landing-dest-input { flex: 1; min-width: 0; background: transparent; border: none; padding: 20px 14px; color: var(--text); font-size: 17px; font-weight: 600; outline: none; }
-#landing-dest-input::placeholder { color: var(--text-dim); }
-#landing-dest-cancel { background: transparent; border: none; color: var(--text-dim); width: 44px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-#landing-dest-cancel:hover { color: var(--text); }
-#landing-dest-submit { background: var(--accent); color: #fff; border: none; border-radius: 6px; margin: 8px; padding: 0 18px; font-size: 15px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
-[data-theme="dark"] #landing-dest-submit, [data-theme="system"] #landing-dest-submit { color: #000; }
-#landing-ac-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; background: var(--surface); border: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); max-height: 200px; overflow-y: auto; display: none; }
-#landing-ac-list.visible { display: block; }
-#landing-ac-list div { padding: 12px 14px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--border); }
-#landing-ac-list div:hover { background: var(--card); }
-#landing-ac-list .ac-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
-/* Saved destinations in landing dropdown */
-.saved-dest-header { padding: 10px 14px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); pointer-events: none; }
-.saved-dest-item { display: flex; align-items: center; justify-content: space-between; }
-.saved-dest-item .dest-icon { font-size: 16px; margin-right: 8px; }
-.saved-dest-item .dest-info { flex: 1; }
-.saved-dest-item .dest-name { font-size: 14px; font-weight: 600; }
-.saved-dest-item .dest-addr { font-size: 11px; color: var(--text-dim); }
-
-/* ════════════ MAP ════════════ */
-#map { position: absolute; top: 0; left: 0; right: 0; bottom: 260px; z-index: 1; display: none; background: var(--bg); }
-#map.visible { display: block; }
-#map .leaflet-control-zoom { position: fixed; bottom: 275px; right: 12px; z-index: 3; }
-#map .leaflet-control-zoom a { background: var(--surface); color: var(--text); border-color: var(--border); }
-#map .leaflet-control-zoom a:hover { background: var(--card); }
-.leaflet-popup-content-wrapper { background: var(--card); color: var(--text); border-radius: var(--radius); border: 1px solid var(--border); }
-.leaflet-popup-tip { background: var(--card); border: 1px solid var(--border); }
-.popup-content { min-width: 200px; }
-.popup-content h3 { font-size: 14px; margin-bottom: 4px; }
-.popup-content .addr { font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
-.popup-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; padding: 2px 0; }
-.popup-row span:first-child { color: var(--text-dim); }
-.popup-nav { width: 100%; margin-top: 10px; background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-[data-theme="dark"] .popup-nav, [data-theme="system"] .popup-nav { color: #000; }
-.popup-nav:hover { opacity: 0.85; }
-.number-marker { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; box-shadow: 0 2px 8px var(--shadow); }
-.number-marker.top1 { background: #f59e0b; }
-.number-marker.top2 { background: #64748b; }
-.number-marker.top3 { background: #d97706; }
-.number-marker.other { display: none; }
-
-/* ════════════ TOP BAR ════════════ */
-#top-bar { display: none; position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding: 12px; gap: 8px; align-items: center; background: linear-gradient(180deg, var(--bg) 60%, transparent); }
-#top-bar.visible { display: flex; }
-#back-btn { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; color: var(--text); font-size: 16px; cursor: pointer; line-height: 1; flex-shrink: 0; }
-#back-btn:hover { background: var(--card); }
-#mode-label { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
-#dest-field { flex: 1; display: none; position: relative; }
-#dest-field.visible { display: block; }
-#dest-field input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 42px 10px 14px; color: var(--text); font-size: 13px; outline: none; }
-#dest-field input:focus { border-color: var(--accent); }
-#dest-go { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
-[data-theme="dark"] #dest-go, [data-theme="system"] #dest-go { color: #000; }
-#autocomplete-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; background: var(--surface); border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); max-height: 200px; overflow-y: auto; display: none; }
-#autocomplete-list.visible { display: block; }
-#autocomplete-list div { padding: 12px 14px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--border); }
-#autocomplete-list div:hover { background: var(--card); }
-#autocomplete-list .ac-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
-
-/* ════════════ LOADING / TOAST ════════════ */
-#loading { display: none; position: absolute; top: 60px; left: 50%; transform: translateX(-50%); z-index: 4; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 20px; font-size: 13px; color: var(--text-dim); }
-#loading.visible { display: flex; align-items: center; gap: 8px; }
-.spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-#toast { display: none; position: absolute; bottom: 275px; left: 12px; right: 12px; z-index: 5; background: var(--toast-bg); color: var(--toast-text); border: 1px solid var(--toast-border); border-radius: var(--radius); padding: 14px 16px; font-size: 13px; }
-#toast.visible { display: block; }
-
-/* ════════════ PANEL ════════════ */
-#panel { display: none; position: absolute; bottom: 0; left: 0; right: 0; height: 260px; z-index: 2; background: var(--surface); border-top: 1px solid var(--border); flex-direction: column; }
-#panel.visible { display: flex; }
-#panel.expanded { height: 70vh; }
-#panel-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; min-height: 44px; }
-#panel-title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px; }
-#panel-toggle { background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; padding: 4px; flex-shrink: 0; min-height: auto; }
-#panel-toggle:hover { color: var(--text); }
-#panel-body { flex: 1; overflow-y: auto; padding: 4px 0; -webkit-overflow-scrolling: touch; }
-
-.station-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; }
-.station-card:hover { background: var(--card); }
-.station-card:last-child { border-bottom: none; }
-.station-rank { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
-.rank-1 { background: #f59e0b; color: #000; } .rank-2 { background: #64748b; color: #fff; } .rank-3 { background: #d97706; color: #000; }
-.station-info { flex: 1; min-width: 0; }
-.station-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.station-address { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-.station-savings { font-size: 13px; font-weight: 700; margin-top: 2px; }
-.station-savings.save { color: var(--green); }
-.station-savings.neutral { color: var(--text-dim); }
-.station-savings.cost { color: var(--red); }
-.station-meta { display: flex; gap: 8px; margin-top: 2px; font-size: 11px; color: var(--text-dim); }
-.station-nav-btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
-[data-theme="dark"] .station-nav-btn, [data-theme="system"] .station-nav-btn { color: #000; }
-
-/* ════════════ SETTINGS DRAWER ════════════ */
-#settings-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.5); display: none; }
-#settings-overlay.visible { display: block; }
-#settings-drawer { position: fixed; bottom: 0; left: 0; right: 0; z-index: 101; background: var(--surface); border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; max-height: 85vh; overflow-y: auto; display: none; flex-direction: column; }
-#settings-drawer.visible { display: flex; }
-#settings-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--text-muted); margin: 12px auto 8px; flex-shrink: 0; }
-#settings-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 12px; flex-shrink: 0; }
-#settings-header h2 { font-size: 18px; font-weight: 600; }
-#settings-close { background: none; border: none; color: var(--text-dim); font-size: 22px; cursor: pointer; padding: 8px; min-height: auto; }
-#settings-body { padding: 0 20px 24px; }
-.setting-group { margin-bottom: 24px; }
-.setting-group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 12px; }
-.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); min-height: 48px; }
-.setting-row:last-child { border-bottom: none; }
-.setting-label { font-size: 14px; font-weight: 500; }
-.setting-desc { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
-/* Theme buttons */
-.theme-chips { display: flex; gap: 8px; }
-.theme-chip { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text-dim); font-size: 13px; cursor: pointer; }
-.theme-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-/* Toggle switch */
-.toggle { position: relative; width: 48px; height: 28px; flex-shrink: 0; cursor: pointer; }
-.toggle input { opacity: 0; width: 0; height: 0; }
-.toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 14px; transition: 0.2s; }
-.toggle-slider::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; background: var(--text); border-radius: 50%; transition: 0.2s; }
-.toggle input:checked + .toggle-slider { background: var(--accent); }
-.toggle input:checked + .toggle-slider::after { transform: translateX(20px); }
-/* Saved destinations list in settings */
-.dest-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.dest-item:last-child { border-bottom: none; }
-.dest-item-icon { font-size: 20px; margin-right: 12px; flex-shrink: 0; }
-.dest-item-info { flex: 1; min-width: 0; }
-.dest-item-name { font-size: 14px; font-weight: 600; }
-.dest-item-addr { font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dest-item-del { background: none; border: none; color: var(--red); font-size: 18px; cursor: pointer; padding: 8px; }
-
-@media (min-width: 768px) {
-  #map .leaflet-control-zoom { bottom: 310px; }
-  #map { bottom: 300px; } #panel { height: 300px; }
-  #panel.expanded { height: 60vh; }
+/* ════════════ THEME ════════════ */
+:root, [data-theme="dark"] {
+  --bg: #11141a; --surface: #161a22; --raise: #1f242e; --line: #2c323e; --ink: #e9edf3; --dim: #9aa3b2;
+  --glass: rgba(17,20,26,.92); --accent: #ffc629; --on-accent: #0f1115; --good: #34d399; --bad: #fb7185;
+  --cheap: #34d399; --mid: #fbbf24; --dear: #fb7185; --pin-line: #0f1115; --shadow: rgba(0,0,0,.45);
+  --me: #3b82f6; color-scheme: dark;
 }
+[data-theme="light"] {
+  --bg: #ffffff; --surface: #ffffff; --raise: #eef0f3; --line: #e2e5ea; --ink: #111827; --dim: #5b6474;
+  --glass: rgba(255,255,255,.95); --accent: #111827; --on-accent: #ffffff; --good: #047857; --bad: #be123c;
+  --cheap: #10b981; --mid: #f59e0b; --dear: #f43f5e; --pin-line: #ffffff; --shadow: rgba(15,23,42,.18);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] {
+    --bg: #ffffff; --surface: #ffffff; --raise: #eef0f3; --line: #e2e5ea; --ink: #111827; --dim: #5b6474;
+    --glass: rgba(255,255,255,.95); --accent: #111827; --on-accent: #ffffff; --good: #047857; --bad: #be123c;
+    --cheap: #10b981; --mid: #f59e0b; --dear: #f43f5e; --pin-line: #ffffff; --shadow: rgba(15,23,42,.18);
+    color-scheme: light;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink);
+  font: 16px/1.4 Overpass, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ════════════ LAYOUT (phone first) ════════════ */
+#map { position: fixed; inset: 0; z-index: 1; background: var(--raise); }
+#side { display: contents; }
+#controls { position: fixed; z-index: 5; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 12px) 12px 0; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+#controls > * { pointer-events: auto; }
+.brand { display: none; }
+.row { display: flex; gap: 8px; align-items: center; }
+.glass { background: var(--glass); border: 1px solid var(--line); box-shadow: 0 6px 20px var(--shadow); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.seg { flex: 1; display: flex; padding: 4px; border-radius: 14px; }
+.seg button { flex: 1; white-space: nowrap; height: 42px; border: 0; border-radius: 10px; background: transparent; font-size: 15px; font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.icon-btn { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
+.search { position: relative; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 6px 0 14px; border-radius: 14px; }
+.search:focus-within { border-color: var(--accent); }
+.search input { flex: 1; height: 100%; border: 0; outline: 0; background: transparent; font-size: 16px; }
+.search input::placeholder { color: var(--dim); }
+.search .go { height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; }
+.search .clear { width: 38px; height: 38px; border: 0; background: transparent; color: var(--dim); display: none; align-items: center; justify-content: center; }
+.search.has-text .clear { display: flex; }
+#ac { position: absolute; left: -1px; right: -1px; top: calc(100% + 6px); border-radius: 14px; overflow: hidden; display: none; max-height: 50vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px var(--shadow); }
+#ac.open { display: block; }
+#ac .h { padding: 10px 14px 4px; font-size: 12px; color: var(--dim); font-weight: 700; }
+#ac button { display: block; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-top: 1px solid var(--line); background: transparent; font-size: 15px; }
+#ac button:hover, #ac button:focus-visible { background: var(--raise); }
+#ac small { display: block; color: var(--dim); font-size: 13px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.chip.soft { font-weight: 600; color: var(--dim); }
+.dot { width: 8px; height: 8px; border-radius: 4px; background: var(--dim); flex: none; }
+.dot.ok { background: var(--good); } .dot.warn { background: var(--mid); } .dot.err { background: var(--bad); }
+
+#locate { position: fixed; z-index: 4; right: 12px; width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; bottom: calc(var(--sheet-h) + 14px); transition: bottom .25s; }
+
+#sheet { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; height: var(--sheet-h); background: var(--surface); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 30px var(--shadow); display: flex; flex-direction: column; transition: height .25s; padding-bottom: env(safe-area-inset-bottom); }
+:root { --sheet-h: 42vh; }
+:root.sheet-full { --sheet-h: 82vh; }
+:root.sheet-min { --sheet-h: 96px; }
+#grab { border: 0; background: transparent; width: 100%; padding: 10px 0 6px; display: flex; justify-content: center; touch-action: none; }
+#grab span { width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
+#sheet-head { padding: 0 18px 8px; }
+#sheet-head h1 { font-size: 22px; line-height: 1.1; font-weight: 800; }
+#sheet-head p { font-size: 13px; color: var(--dim); margin-top: 4px; }
+#list { flex: 1; overflow-y: auto; padding: 0 18px 12px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.st { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.st:focus-visible { outline-offset: -2px; }
+.st.sel { background: var(--raise); margin: 0 -10px; padding-inline: 10px; border-radius: 12px; border-top-color: transparent; }
+.rank { width: 30px; height: 30px; border-radius: 15px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; background: var(--raise); }
+.st:first-child .rank { background: #ffc629; color: #0f1115; }
+.info { flex: 1; }
+.nm { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { font-size: 13px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta b { font-weight: 700; } .meta .good { color: var(--good); }
+.pr { text-align: right; flex: none; }
+.pr strong { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.pr span { font-size: 12px; color: var(--dim); }
+.nav { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: transparent; display: flex; align-items: center; justify-content: center; flex: none; }
+.empty { padding: 28px 8px; text-align: center; color: var(--dim); font-size: 15px; }
+.empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+.skel { height: 54px; border-radius: 12px; background: var(--raise); margin-top: 10px; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } #sheet, #locate { transition: none; } }
+
+/* ════════════ MAP PINS ════════════ */
+.pin { width: 56px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #0f1115; border: 2px solid var(--pin-line); box-shadow: 0 2px 8px rgba(0,0,0,.3); font-family: Overpass, system-ui, sans-serif; }
+.pin.best { box-shadow: 0 0 0 3px #ffc629, 0 4px 12px rgba(0,0,0,.35); }
+.pin.sel { transform: scale(1.15); }
+.clu { height: 32px; padding: 0 10px 0 4px; border-radius: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(0,0,0,.3); display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; white-space: nowrap; font-family: Overpass, system-ui, sans-serif; }
+.clu span { width: 24px; height: 24px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #0f1115; font-size: 12px; }
+.me { width: 22px; height: 22px; border-radius: 11px; background: var(--me); border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(59,130,246,.25); }
+.dest { width: 18px; height: 18px; border-radius: 4px; background: #ffc629; border: 3px solid #0f1115; transform: rotate(45deg); }
+.leaflet-container { font-family: inherit; background: var(--raise); }
+.leaflet-popup-content-wrapper { background: var(--surface); color: var(--ink); border-radius: 16px; box-shadow: 0 12px 32px var(--shadow); }
+.leaflet-popup-tip { background: var(--surface); }
+.leaflet-popup-content { margin: 16px; min-width: 220px; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--dim); width: 32px; height: 32px; font-size: 22px; }
+.pop h3 { font-size: 16px; font-weight: 800; padding-right: 18px; }
+.pop .ad { font-size: 13px; color: var(--dim); margin: 2px 0 10px; }
+.pop .big { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.pop .big strong { font-size: 28px; font-weight: 800; }
+.pop .big small { font-size: 13px; color: var(--dim); }
+.pop .sv { font-size: 14px; font-weight: 800; }
+.pop .kv { font-size: 13px; color: var(--dim); margin: 6px 0 12px; }
+.pop .navbtn { width: 100%; height: 44px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--line); width: 40px !important; height: 40px !important; line-height: 40px !important; }
+.leaflet-bar a:hover { background: var(--raise); }
+.leaflet-control-attribution { background: var(--glass) !important; color: var(--dim); }
+.leaflet-control-attribution a { color: var(--dim); }
+.leaflet-control-zoom { display: none; }
+
+/* ════════════ SETTINGS ════════════ */
+#scrim { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.5); display: none; }
+#settings { position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; max-height: 85vh; overflow-y: auto; background: var(--surface); border-radius: 20px 20px 0 0; padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); display: none; }
+.settings-open #scrim, .settings-open #settings { display: block; }
+#settings header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+#settings h2 { font-size: 20px; font-weight: 800; }
+#settings h3 { font-size: 13px; color: var(--dim); font-weight: 700; margin: 20px 0 10px; }
+#who { font-size: 13px; color: var(--dim); }
+.themes { display: flex; gap: 8px; flex-wrap: wrap; }
+.themes button { height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--line); background: transparent; font-weight: 700; font-size: 14px; }
+.themes button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.set-row small { display: block; color: var(--dim); font-size: 13px; }
+.toggle { position: relative; width: 50px; height: 30px; flex: none; }
+.toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.toggle span { position: absolute; inset: 0; background: var(--line); border-radius: 15px; transition: .2s; pointer-events: none; }
+.toggle span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; background: #fff; border-radius: 50%; transition: .2s; }
+.toggle input:checked + span { background: var(--good); }
+.toggle input:checked + span::after { transform: translateX(20px); }
+.toggle input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dest-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.dest-item div { flex: 1; } .dest-item small { display: block; color: var(--dim); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dest-item button { width: 40px; height: 40px; border: 0; background: transparent; color: var(--bad); display: flex; align-items: center; justify-content: center; }
+#add-dest { display: grid; gap: 8px; margin-top: 10px; }
+#add-dest input { height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; }
+.btn { height: 46px; border-radius: 12px; border: 0; background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.btn.ghost { background: var(--raise); color: var(--ink); }
+.muted { color: var(--dim); font-size: 14px; }
+
+#toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 130px); max-width: min(92vw, 420px); padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; display: none; }
+#toast.show { display: block; }
+
+/* ════════════ DESKTOP ════════════ */
+@media (min-width: 900px) {
+  #side { display: flex; flex-direction: column; position: fixed; z-index: 5; left: 0; top: 0; bottom: 0; width: 400px; background: var(--surface); border-right: 1px solid var(--line); }
+  #map { left: 400px; }
+  #controls { position: static; padding: 20px 22px 6px; pointer-events: auto; }
+  .row.top { flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; flex: 1 0 100%; white-space: nowrap; margin-bottom: 4px; }
+  .brand i { width: 38px; height: 38px; border-radius: 10px; background: #111827; color: #ffc629; display: flex; align-items: center; justify-content: center; }
+  #controls .glass { background: var(--raise); box-shadow: none; backdrop-filter: none; border-color: transparent; }
+  #controls .search.glass { background: var(--surface); border-color: var(--line); }
+  #controls .icon-btn { width: 44px; height: 44px; border-radius: 12px; background: transparent; border: 1px solid var(--line); }
+  .row.top .icon-btn { order: 2; }
+  #sheet { position: static; height: auto; flex: 1; border-radius: 0; box-shadow: none; min-height: 0; }
+  #grab { display: none; }
+  #sheet-head { padding: 12px 22px 8px; }
+  #sheet-head h1 { font-size: 26px; }
+  #list { padding: 0 22px 16px; }
+  #locate { bottom: 24px; right: 20px; }
+  #settings { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 440px; border-radius: 20px; }
+  #toast { left: calc(400px + (100vw - 400px) / 2); top: 24px; }
+  .leaflet-control-zoom { display: block; }
+}
+/* Dark map: darken the standard tiles */
+#map.dark-tiles .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6); }
+#map { background: var(--bg); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="m3 11 19-9-9 19-2-8-8-2z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-pump" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+</svg>
 
-<!-- LANDING -->
-<div id="landing">
-  <button id="settings-gear" onclick="openSettings()">⚙️</button>
-  <h1>⛽ Fuel Finder</h1>
-  <p>Find the best value ULP95 near you.</p>
-  <button class="landing-btn" onclick="startClosest()">
-    <span class="icon">📍</span>
-    <div>Closest<div class="sub">Best value stations near you</div></div>
-  </button>
-  <div id="enroute-container">
-    <button class="landing-btn" id="enroute-btn" onclick="showEnrouteInput()">
-      <span class="icon">🛣️</span>
-      <div>En Route<div class="sub">Stations along your drive</div></div>
-    </button>
-    <div id="landing-dest-wrap">
-      <input type="text" id="landing-dest-input" placeholder="Enter destination..." autocomplete="off" />
-      <button id="landing-dest-cancel" onclick="hideEnrouteInput()">✕</button>
-      <button id="landing-dest-submit" onclick="submitEnroute()">Go</button>
-      <div id="landing-ac-list"></div>
-    </div>
-  </div>
-  <p style="font-size:11px;color:var(--text-dim);margin-top:8px;max-width:260px">Real-time QLD fuel price data.</p>
-</div>
+<div id="map" role="region" aria-label="Map of fuel stations"></div>
 
-<!-- SETTINGS OVERLAY / DRAWER -->
-<div id="settings-overlay" onclick="closeSettings()"></div>
-<div id="settings-drawer">
-  <div id="settings-handle"></div>
-  <div id="settings-header">
-    <h2>Settings</h2>
-    <button id="settings-close" onclick="closeSettings()">✕</button>
-  </div>
-  <div id="settings-body">
-    <div id="settings-user-info" style="font-size:12px;color:var(--text-dim);margin-bottom:16px;"></div>
-
-    <div class="setting-group">
-      <div class="setting-group-title">Theme</div>
-      <div class="setting-row">
-        <div class="theme-chips">
-          <button class="theme-chip" data-theme-value="light" onclick="setTheme('light')">☀️ Light</button>
-          <button class="theme-chip" data-theme-value="dark" onclick="setTheme('dark')">🌙 Dark</button>
-          <button class="theme-chip" data-theme-value="system" onclick="setTheme('system')">💻 System</button>
-        </div>
+<aside id="side">
+  <div id="controls">
+    <div class="row top">
+      <div class="brand"><i><svg class="i"><use href="#i-pump"/></svg></i>Fuel Finder</div>
+      <div class="seg glass" role="group" aria-label="Search mode">
+        <button id="mode-near" aria-pressed="true">Near me</button>
+        <button id="mode-route" aria-pressed="false">On my route</button>
       </div>
+      <button class="icon-btn glass" id="open-settings" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
     </div>
-
-    <div class="setting-group">
-      <div class="setting-group-title">Destinations</div>
-      <div id="saved-dest-list"><div style="color:var(--text-muted);font-size:13px;padding:8px 0;">Sign in to save destinations.</div></div>
-      <button onclick="addNewDestination()" style="width:100%;margin-top:8px;background:var(--card);border:1px dashed var(--border);border-radius:var(--radius);padding:12px;color:var(--text-dim);font-size:13px;cursor:pointer;">+ Add saved destination</button>
+    <div class="search glass" id="search">
+      <svg class="i" style="color:var(--dim)"><use href="#i-search"/></svg>
+      <input id="q" type="text" autocomplete="off" enterkeyhint="search" aria-label="Search" placeholder="Search a suburb, or use your location">
+      <button class="clear" id="q-clear" aria-label="Clear search"><svg class="i"><use href="#i-x"/></svg></button>
+      <button class="go" id="q-go">Go</button>
+      <div id="ac" role="listbox"></div>
     </div>
-
-    <div class="setting-group">
-      <div class="setting-group-title">Routing</div>
-      <div class="setting-row">
-        <div><div class="setting-label">Hide nearby destinations</div><div class="setting-desc">Don't show saved destinations within 1km of your current location</div></div>
-        <label class="toggle"><input type="checkbox" id="hide-nearby-toggle" onchange="saveSetting('hide_nearby',this.checked)"><span class="toggle-slider"></span></label>
-      </div>
+    <div class="chips">
+      <span class="chip glass">ULP95</span>
+      <span class="chip glass soft" id="fresh"><span class="dot"></span><span>Checking prices…</span></span>
     </div>
   </div>
-</div>
 
-<!-- TOP BAR -->
-<div id="top-bar">
-  <button id="back-btn" onclick="backToLanding()">←</button>
-  <span id="mode-label">📍 Closest</span>
-  <div id="dest-field">
-    <input type="text" id="dest-input" placeholder="Destination..." autocomplete="off" />
-    <button id="dest-go" onclick="goEnRoute()">Go</button>
-    <div id="autocomplete-list"></div>
+  <section id="sheet" aria-label="Best value stations">
+    <button id="grab" aria-label="Show more or less of the list"><span></span></button>
+    <div id="sheet-head">
+      <h1 id="sheet-title">Best value near you</h1>
+      <p id="sheet-sub">Ranked on a 60 L fill, with the extra driving counted</p>
+    </div>
+    <div id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+</aside>
+
+<button id="locate" class="glass" aria-label="Use my location"><svg class="i"><use href="#i-loc"/></svg></button>
+
+<div id="toast" class="glass" role="status" aria-live="polite"></div>
+
+<div id="scrim"></div>
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <header><h2 id="settings-title">Settings</h2><button class="icon-btn" id="close-settings" aria-label="Close settings" style="width:44px;height:44px;border:0;background:transparent"><svg class="i"><use href="#i-x"/></svg></button></header>
+  <div id="who"></div>
+  <h3>Appearance</h3>
+  <div class="themes" role="group" aria-label="Theme">
+    <button data-theme-value="system">Match device</button>
+    <button data-theme-value="light">Light</button>
+    <button data-theme-value="dark">Dark</button>
   </div>
-</div>
-
-<div id="loading"><div class="spinner"></div><span>Finding stations...</span></div>
-<div id="toast"></div>
-<div id="map"></div>
-
-<div id="panel">
-  <div id="panel-header">
-    <span id="panel-title">Top Picks</span>
-    <button id="panel-toggle">▲</button>
+  <h3>Saved destinations</h3>
+  <div id="dest-list" class="muted">Sign in to save destinations.</div>
+  <form id="add-dest">
+    <input id="dest-name" placeholder="Name, e.g. Work" aria-label="Destination name" autocomplete="off">
+    <input id="dest-addr" placeholder="Address or suburb" aria-label="Destination address" autocomplete="off">
+    <button class="btn" type="submit">Save destination</button>
+  </form>
+  <h3>Route</h3>
+  <div class="set-row">
+    <div>Hide nearby destinations<small>Don't suggest saved places within 1 km of you</small></div>
+    <label class="toggle"><input type="checkbox" id="hide-nearby" aria-label="Hide nearby destinations"><span></span></label>
   </div>
-  <div id="panel-body"></div>
 </div>
 
 <script>
 // ════════════ SUPABASE ════════════
 const SUPABASE_URL = 'https://skjgjkqeqmbvgzltwzij.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbG...WPOU';
-const { createClient } = supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// If the Supabase library fails to load, the rest of the page still works.
+const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 // ════════════ THEME SYSTEM ════════════
 function applyTheme(theme) {
@@ -278,7 +283,6 @@ function getThemePreference() {
 }
 function setTheme(theme) {
   applyTheme(theme);
-  document.querySelectorAll('.theme-chip[data-theme-value]').forEach(c => c.classList.toggle('active', c.dataset.themeValue === theme));
   // Save to Supabase if logged in
   const email = getEmail();
   if (email) saveSetting('theme', theme);
@@ -289,6 +293,7 @@ if (window.matchMedia) {
     if (getThemePreference() === 'system') applyTheme('system');
   });
 }
+function showToast(msg) { toast(msg); }
 
 // ════════════ USER IDENTITY (Cloudflare Access) ════════════
 let userEmail = null;
@@ -316,7 +321,7 @@ function getDisplayName() { return userDisplayName || userEmail || 'You'; }
 
 // ════════════ SUPABASE DATA ════════════
 async function ensureProfile() {
-  if (!userEmail) return null;
+  if (!userEmail || !sb) return null;
   // Upsert profile
   const { data: profile, error } = await sb.from('profiles').upsert(
     { email: userEmail, display_name: userDisplayName || userEmail },
@@ -328,12 +333,13 @@ async function ensureProfile() {
 }
 
 async function loadDestinations() {
-  if (!userEmail) return [];
+  if (!userEmail || !sb) return [];
   const { data } = await sb.from('destinations').select('*').order('created_at');
   return data || [];
 }
 
 async function saveDestination(name, address, lat, lon) {
+  if (!sb) { showToast('Saved destinations are not available right now'); return null; }
   if (!userProfileId) await ensureProfile();
   if (!userProfileId) { showToast('Sign in required'); return null; }
   const { data, error } = await sb.from('destinations').insert({
@@ -344,17 +350,19 @@ async function saveDestination(name, address, lat, lon) {
 }
 
 async function deleteDestination(id) {
+  if (!sb) return;
   const { error } = await sb.from('destinations').delete().eq('id', id);
   if (error) showToast('Error deleting: ' + error.message);
 }
 
 async function loadSettings() {
-  if (!userEmail) return {};
+  if (!userEmail || !sb || !userProfileId) return {};
   const { data } = await sb.from('user_settings').select('*').eq('profile_id', userProfileId).single();
   return data || {};
 }
 
 async function saveSetting(key, value) {
+  if (!sb) return;
   if (!userProfileId) await ensureProfile();
   if (!userProfileId) return;
   const patch = {};
@@ -362,238 +370,137 @@ async function saveSetting(key, value) {
   await sb.from('user_settings').upsert({ profile_id: userProfileId, ...patch }, { onConflict: 'profile_id' });
 }
 
+
 // ════════════ CONFIG ════════════
 const VEHICLE = { tankL: 60, consumption: 0.086, detourCostPerKm: 5 };
 const OSRM_BASE = 'https://router.project-osrm.org';
 const OSRM_TIMEOUT = 8000;
+const ROUTE_CORRIDOR_KM = 1.5;   // how far off the road route a station can be
+const ROUTE_DETOUR_FACTOR = 2.6; // off-route km -> extra driving (there and back, roads not straight)
 
 // Prices come from the fuel-prices Cloudflare Worker (route fuel.syrxp.com/api/*),
 // which refreshes ULP95 prices from the Fuel Prices QLD API every 30 minutes.
 // The old repo file is only a fallback if the Worker can't be reached.
 const DATA_URL = '/api/stations.json';
+const STATUS_URL = '/api/status';
 const FALLBACK_DATA_URL = 'data/stations.json';
+const DATA_CACHE_KEY = 'ff_stations_data';
+const DATA_CACHE_MAX_AGE = 30 * 60 * 1000; // 30 min
 
 // ════════════ STATE ════════════
-let userLoc = null;
-let stations = [];
+let mode = 'near';           // 'near' | 'route'
+let origin = null;           // { lat, lon, label, gps }
+let dest = null;             // { lat, lon, name }
+let allStations = null;
 let rankedStations = [];
-let currentMode = null;
-let isExpanded = false;
-let map = null;
-let markers = [];
-let autocompleteTimer = null;
 let savedDestinations = [];
+let pendingPick = null;      // place picked from the suggestions list
+let map, tiles, cluster, originMarker, destMarker, routeLine;
+let stationMarkers = [];
+let selected = -1;
+let acTimer = null;
+let runId = 0;
+let usedFallbackData = false;
 
-// ════════════ LANDING ════════════
-function startClosest() {
-  currentMode = 'closest';
-  document.getElementById('landing').classList.add('hidden');
-  document.getElementById('top-bar').classList.add('visible');
-  document.getElementById('mode-label').textContent = '📍 Closest';
-  document.getElementById('dest-field').classList.remove('visible');
-  showMapContent();
-  findMe();
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+const isDesktop = () => window.matchMedia('(min-width: 900px)').matches;
+
+// ════════════ THEME + MAP TILES ════════════
+function effectiveDark() {
+  const t = getThemePreference();
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
 }
-
-function showEnrouteInput() {
-  document.getElementById('enroute-btn').classList.add('hidden');
-  document.getElementById('landing-dest-wrap').classList.add('visible');
-  document.getElementById('landing-dest-input').value = '';
-  document.getElementById('landing-dest-input').focus();
-  populateEnrouteSuggestions();
-}
-
-function hideEnrouteInput() {
-  document.getElementById('enroute-btn').classList.remove('hidden');
-  document.getElementById('landing-dest-wrap').classList.remove('visible');
-  document.getElementById('landing-ac-list').classList.remove('visible');
-}
-
-function showMapContent() {
-  document.getElementById('map').classList.add('visible');
-  document.getElementById('panel').classList.add('visible');
-  if (map) setTimeout(() => map.invalidateSize(), 100);
-}
-
-function backToLanding() {
-  document.getElementById('landing').classList.remove('hidden');
-  document.getElementById('top-bar').classList.remove('visible');
-  document.getElementById('map').classList.remove('visible');
-  document.getElementById('panel').classList.remove('visible');
-  document.getElementById('dest-field').classList.remove('visible');
-  document.getElementById('autocomplete-list').classList.remove('visible');
-  currentMode = null;
-  hideEnrouteInput();
-  if (markers.length) { markers.forEach(m => map.removeLayer(m)); markers = []; }
-}
-
-// ════════════ SETTINGS ════════════
-async function openSettings() {
-  document.getElementById('settings-overlay').classList.add('visible');
-  document.getElementById('settings-drawer').classList.add('visible');
-  // Show user info
-  const email = getEmail();
-  document.getElementById('settings-user-info').textContent = email ? 'Signed in as ' + email : 'Not signed in';
-  // Load settings
-  await loadSettingsUI();
-}
-
-function closeSettings() {
-  document.getElementById('settings-overlay').classList.remove('visible');
-  document.getElementById('settings-drawer').classList.remove('visible');
-}
-
-async function loadSettingsUI() {
-  // Theme
-  const currentTheme = getThemePreference();
-  document.querySelectorAll('.theme-chip[data-theme-value]').forEach(c => c.classList.toggle('active', c.dataset.themeValue === currentTheme));
-
-  // Destinations
-  if (userEmail) {
-    const dests = await loadDestinations();
-    savedDestinations = dests;
-    renderSavedDests(dests);
-    const settings = await loadSettings();
-    if (settings.hide_nearby !== undefined) document.getElementById('hide-nearby-toggle').checked = settings.hide_nearby;
+function setTiles() {
+  if (!map) return;
+  const dark = effectiveDark();
+  if (!tiles) {
+    // Standard OpenStreetMap tiles (no key needed). Dark mode darkens them with a CSS filter.
+    tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
   }
+  map.getContainer().classList.toggle('dark-tiles', dark);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#11141a' : '#ffffff');
+}
+function themeChanged(theme) {
+  applyTheme(theme);
+  document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeValue === theme)));
+  setTiles();
+  if (userEmail) { try { saveSetting('theme', theme); } catch (e) {} }
+}
+if (window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (getThemePreference() === 'system') setTiles(); });
 }
 
-function renderSavedDests(dests) {
-  const list = document.getElementById('saved-dest-list');
-  if (!dests.length) {
-    list.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:8px 0;">No saved destinations yet.</div>';
-    return;
-  }
-  list.innerHTML = dests.map(d => '<div class="dest-item">'
-    + '<span class="dest-item-icon">' + getDestIcon(d.name) + '</span>'
-    + '<div class="dest-item-info"><div class="dest-item-name">' + esc(d.name) + '</div><div class="dest-item-addr">' + esc(d.address) + '</div></div>'
-    + '<button class="dest-item-del" onclick="deleteDestItem(\'' + d.id + '\')">✕</button>'
-    + '</div>').join('');
-}
+// ════════════ DATA ════════════
+function parseUtc(t) { return Date.parse(/Z|[+-]\d\d:?\d\d$/.test(t) ? t : t + 'Z'); }
 
-function getDestIcon(name) {
-  const n = name.toLowerCase();
-  if (n.includes('home') || n.includes('house')) return '🏠';
-  if (n.includes('work') || n.includes('office')) return '🏢';
-  if (n.includes('gym')) return '🏋️';
-  if (n.includes('shop') || n.includes('store')) return '🛒';
-  return '📍';
-}
-
-function esc(s) { return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
-
-async function deleteDestItem(id) {
-  await deleteDestination(id);
-  savedDestinations = savedDestinations.filter(d => String(d.id) !== String(id));
-  renderSavedDests(savedDestinations);
-}
-
-async function addNewDestination() {
-  if (!userEmail) { showToast('Sign in required'); return; }
-  const name = prompt('Name for this destination (e.g. "Home", "Work"):');
-  if (!name || !name.trim()) return;
-  const addr = prompt('Address:');
-  if (!addr || !addr.trim()) return;
-  showLoading(true);
+async function loadData() {
+  if (allStations) return allStations;
+  let raw = null;
   try {
-    const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(addr + ', Brisbane QLD') + '&limit=1');
-    const data = await res.json();
-    if (!data.length) { showToast('Could not find that address'); showLoading(false); return; }
-    const saved = await saveDestination(name.trim(), data[0].display_name, parseFloat(data[0].lat), parseFloat(data[0].lon));
-    if (saved) {
-      savedDestinations.push(saved);
-      renderSavedDests(savedDestinations);
-      showToast('Saved "' + name.trim() + '"');
-    }
-  } catch (e) { showToast('Error: ' + e.message); }
-  showLoading(false);
-}
-
-// ════════════ AUTH-FREE LOCAL DESTINATIONS ════════════
-function getLocalDestinations() {
-  try { return JSON.parse(localStorage.getItem('ff_dests') || '[]'); } catch { return []; }
-}
-function setLocalDestinations(dests) {
-  localStorage.setItem('ff_dests', JSON.stringify(dests));
-}
-
-// ════════════ ENROUTE SUGGESTIONS (saved dests) ════════════
-async function populateEnrouteSuggestions() {
-  const list = document.getElementById('landing-ac-list');
-  let dests = savedDestinations;
-
-  // Filter out nearby if setting enabled
-  const hideNearby = document.getElementById('hide-nearby-toggle').checked;
-  if (hideNearby && userLoc && dests.length) {
-    const threshold = 1; // km
-    dests = dests.filter(d => haversine(userLoc, d) >= threshold);
+    const c = JSON.parse(localStorage.getItem(DATA_CACHE_KEY) || 'null');
+    if (c && c.ts && Date.now() - c.ts < DATA_CACHE_MAX_AGE && Array.isArray(c.data)) raw = c.data;
+  } catch (e) {}
+  if (!raw) {
+    let res = await fetch(DATA_URL + '?_=' + Date.now(), { credentials: 'same-origin' }).catch(() => null);
+    if (!res || !res.ok) { usedFallbackData = true; res = await fetch(FALLBACK_DATA_URL + '?_=' + Date.now()); }
+    if (!res.ok) throw new Error('Price data could not be loaded (' + res.status + ')');
+    raw = await res.json();
+    if (!Array.isArray(raw)) throw new Error('Price data was not in the expected format');
+    try { localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ data: raw, ts: Date.now() })); } catch (e) {}
   }
-
-  if (!dests.length || !userEmail) return;
-
-  list.innerHTML = '<div class="saved-dest-header">Saved destinations</div>'
-    + dests.map(d => '<div class="saved-dest-item" onclick="selectSavedDest(\'' + esc(d.name) + '\',\'' + esc(d.address) + '\',' + d.lat + ',' + d.lon + ')">'
-      + '<span class="dest-icon">' + getDestIcon(d.name) + '</span>'
-      + '<div class="dest-info"><div class="dest-name">' + esc(d.name) + '</div><div class="dest-addr">' + esc(d.address) + '</div></div>'
-      + '</div>').join('');
-  list.classList.add('visible');
+  const now = Date.now(), maxAge = 14 * 24 * 3600 * 1000;
+  allStations = raw.filter(s => s && s.p >= 50 && s.p <= 500 && now - parseUtc(s.t) <= maxAge && s.la != null && s.lo != null)
+    .map(s => ({ id: s.i, name: s.n, address: String(s.a || '').trim(), lat: s.la, lon: s.lo, price: s.p, t: parseUtc(s.t) }));
+  return allStations;
 }
 
-function selectSavedDest(name, address, lat, lon) {
-  document.getElementById('landing-dest-input').value = name;
-  document.getElementById('landing-ac-list').classList.remove('visible');
-  window._enrouteDest = { lat, lon, name, address };
+function timeAgo(ms) {
+  const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min ago';
+  const h = Math.round(m / 60);
+  if (h < 48) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  return Math.round(h / 24) + ' days ago';
 }
 
-// ════════════ MAP ════════════
-function initMap() {
-  map = L.map('map', { zoomControl: true, attributionControl: true }).setView([-27.47, 153.04], 13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
-  setTimeout(() => map.invalidateSize(), 200);
+async function loadStatus() {
+  const chip = $('fresh');
+  const set = (cls, text) => { chip.querySelector('.dot').className = 'dot ' + cls; chip.lastElementChild.textContent = text; };
+  try {
+    const res = await fetch(STATUS_URL + '?_=' + Date.now(), { credentials: 'same-origin' });
+    if (!res.ok) throw new Error();
+    const st = await res.json();
+    if (!st.updated) throw new Error();
+    const t = Date.parse(st.updated);
+    const stale = Date.now() - t > 2 * 3600 * 1000;
+    if (st.ok === false) set('err', 'Price update failed, prices from ' + timeAgo(t));
+    else set(stale ? 'warn' : 'ok', 'Prices updated ' + timeAgo(t));
+  } catch (e) {
+    try {
+      const list = await loadData();
+      const newest = list.reduce((m, s) => Math.max(m, s.t), 0);
+      set(usedFallbackData ? 'warn' : 'ok', newest ? 'Newest price change ' + timeAgo(newest) : 'Price age unknown');
+    } catch (e2) { set('err', 'Prices unavailable'); }
+  }
 }
 
-function updateMap() {
-  markers.forEach(m => map.removeLayer(m));
-  markers = [];
-  if (!userLoc) return;
-
-  const userM = L.circleMarker([userLoc.lat, userLoc.lon], { radius: 8, color: '#60a5fa', fillColor: '#60a5fa', fillOpacity: 0.3, weight: 2 }).addTo(map);
-  userM.bindPopup('📍 You are here');
-  markers.push(userM);
-
-  rankedStations.forEach((s, i) => {
-    let cls = 'other', sz = 10;
-    if (i === 0) { cls = 'top1'; sz = 28; }
-    else if (i === 1) { cls = 'top2'; sz = 24; }
-    else if (i === 2) { cls = 'top3'; sz = 24; }
-
-    const icon = L.divIcon({ className: '', html: '<div class="number-marker ' + cls + '">' + (i < 3 ? i + 1 : '') + '</div>', iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] });
-    const marker = L.marker([s.lat, s.lon], { icon }).addTo(map);
-    const benefitColor = s.netBenefit > 2 ? '#34d399' : s.netBenefit > 0 ? '#fbbf24' : '#f87171';
-    const benefitStr = s.netBenefit > 0 ? '+' + s.netBenefit.toFixed(2) : s.netBenefit.toFixed(2);
-
-    marker.bindPopup('<div class="popup-content"><h3>' + (i + 1) + '. ' + s.name + '</h3><div class="addr">' + s.address + '</div>'
-      + '<div class="popup-row"><span>Driving distance</span><span>' + s.driveKm + ' km</span></div>'
-      + (s.extraKm > 0.1 ? '<div class="popup-row"><span>Extra vs baseline</span><span>' + s.extraKm + ' km</span></div>' : '')
-      + '<div class="popup-row"><span>Savings vs baseline</span><span style="color:' + benefitColor + '">$' + benefitStr + '</span></div>'
-      + '<div class="popup-row"><span>Fill cost</span><span>$' + s.fillCost.toFixed(2) + '</span></div>'
-      + '<button class="popup-nav" onclick="navigateTo(\'' + s.address.replace(/'/g, "\\'") + '\')">Navigate ></button></div>');
-    markers.push(marker);
-  });
-
-  const pts = [userLoc];
-  rankedStations.slice(0, 3).forEach(s => pts.push(s));
-  map.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lon])), { padding: [80, 160], maxZoom: 15 });
+// ════════════ DISTANCE + RANKING ════════════
+function haversine(a, b) {
+  const R = 6371, p = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * p, dLon = (b.lon - a.lon) * p;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-function navigateTo(address) {
-  window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(address) + '&travelmode=driving', '_blank');
-}
-
-// ════════════ OSRM ════════════
-async function getDrivingDistances(origin, destinations) {
+async function getDrivingDistances(o, destinations) {
   if (!destinations.length) return [];
-  const coords = origin.lon + ',' + origin.lat + ';' + destinations.map(s => s.lon + ',' + s.lat).join(';');
+  const coords = o.lon + ',' + o.lat + ';' + destinations.map(s => s.lon + ',' + s.lat).join(';');
   try {
     const controller = new AbortController();
     const id = setTimeout(() => controller.abort(), OSRM_TIMEOUT);
@@ -605,313 +512,504 @@ async function getDrivingDistances(origin, destinations) {
     return destinations.map((s, i) => data.distances[0][i + 1] ? Math.round(data.distances[0][i + 1]) : null);
   } catch (e) {
     console.warn('OSRM fallback:', e.message);
-    return destinations.map(s => Math.round(haversine(origin, s) * 1000));
+    return destinations.map(s => Math.round(haversine(o, s) * 1300)); // straight line x1.3 for roads
   }
 }
 
-function haversine(a, b) {
-  const R = 6371;
-  const dLat = (b.lat - a.lat) * Math.PI / 180;
-  const dLon = (b.lon - a.lon) * Math.PI / 180;
-  const lat1 = a.lat * Math.PI / 180, lat2 = b.lat * Math.PI / 180;
-  return R * 2 * Math.atan2(Math.sqrt(Math.sin(dLat / 2) ** 2 + Math.sin(dLon / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2)), Math.sqrt(1 - (Math.sin(dLat / 2) ** 2 + Math.sin(dLon / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2))));
-}
-
-// ════════════ NET BENEFIT ════════════
-function calcNetBenefit(stationsWithDist) {
-  if (!stationsWithDist.length) return [];
-  const sorted = [...stationsWithDist].sort((a, b) => a.driveM - b.driveM);
-  const base = sorted[0];
-  const baseCpl = (base.price || 159.9) / 100;
-
-  return stationsWithDist.map(s => {
-    const distKm = s.driveM / 1000;
-    const extraKm = distKm - (base.driveM / 1000);
-    const cpl = (s.price || 159.9) / 100;
+// Saving vs the reference station (the closest, or the least detour on a route),
+// after the cost of the extra driving.
+function scoreStations(list, extraKmOf) {
+  if (!list.length) return [];
+  const base = list.reduce((b, s) => extraKmOf(s) < extraKmOf(b) ? s : b, list[0]);
+  const baseCpl = base.price / 100, baseExtra = extraKmOf(base);
+  return list.map(s => {
+    const cpl = s.price / 100;
+    const extraKm = Math.max(0, extraKmOf(s) - baseExtra);
     const fillSaving = (baseCpl - cpl) * VEHICLE.tankL;
-    const benefit = fillSaving - (extraKm * VEHICLE.detourCostPerKm) - (extraKm * VEHICLE.consumption * cpl);
-    return { ...s, driveKm: Math.round(distKm * 10) / 10, extraKm: Math.round(extraKm * 10) / 10, netBenefit: Math.round(benefit * 100) / 100, fillCost: Math.round(cpl * VEHICLE.tankL * 100) / 100 };
-  }).sort((a, b) => b.netBenefit - a.netBenefit);
+    const benefit = fillSaving - extraKm * VEHICLE.detourCostPerKm - extraKm * VEHICLE.consumption * cpl;
+    return { ...s, extraKm: Math.round(extraKm * 10) / 10, netBenefit: Math.round(benefit * 100) / 100, fillCost: Math.round(cpl * VEHICLE.tankL * 100) / 100, isBase: s === base };
+  }).sort((a, b) => b.netBenefit - a.netBenefit || a.price - b.price);
 }
 
-// ════════════ STATIONS (LOCAL JSON CACHE) ════════════
-const DATA_CACHE_KEY = 'ff_stations_data';
-const DATA_CACHE_MAX_AGE = 30 * 60 * 1000; // 30 min
+async function rankNear(o) {
+  const list = (await loadData()).map(s => ({ ...s, dist: haversine(o, s) }))
+    .filter(s => s.dist < 100).sort((a, b) => a.dist - b.dist).slice(0, 80);
+  if (!list.length) return [];
+  const d = await getDrivingDistances(o, list);
+  list.forEach((s, i) => { s.driveKm = Math.round((d[i] || s.dist * 1300) / 100) / 10; });
+  return scoreStations(list, s => s.driveKm);
+}
 
-async function fetchStations(lat, lon) {
-  const userPt = { lat, lon };
-
-  // Try loading from localStorage cache
-  let stationsData = null;
+async function getRoute(o, d) {
   try {
-    const raw = localStorage.getItem(DATA_CACHE_KEY);
-    if (raw) {
-      const entry = JSON.parse(raw);
-      if (entry.ts && Date.now() - entry.ts < DATA_CACHE_MAX_AGE) {
-        stationsData = entry.data;
-      }
-    }
-  } catch {}
-
-  // Fetch fresh data if cache expired
-  if (!stationsData) {
-    let res = await fetch(DATA_URL + '?_=' + Date.now(), { credentials: 'same-origin' }).catch(() => null);
-    if (!res || !res.ok) res = await fetch(FALLBACK_DATA_URL + '?_=' + Date.now());
-    if (!res.ok) throw new Error('Data fetch: ' + res.status);
-    stationsData = await res.json();
-    try {
-      localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ data: stationsData, ts: Date.now() }));
-    } catch {}
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), OSRM_TIMEOUT);
+    const res = await fetch(OSRM_BASE + '/route/v1/driving/' + o.lon + ',' + o.lat + ';' + d.lon + ',' + d.lat + '?overview=full&geometries=geojson', { signal: controller.signal });
+    clearTimeout(id);
+    const data = await res.json();
+    if (data.code !== 'Ok' || !data.routes || !data.routes.length) throw new Error('no route');
+    const r = data.routes[0];
+    return { pts: r.geometry.coordinates.map(c => ({ lat: c[1], lon: c[0] })), km: r.distance / 1000, mins: r.duration / 60, road: true };
+  } catch (e) {
+    console.warn('Route fallback:', e.message);
+    return { pts: [o, d], km: haversine(o, d) * 1.3, mins: null, road: false };
   }
+}
 
-  // Filter by distance and date
-  const now = Date.now();
-  const fourteenDays = 14 * 24 * 3600 * 1000;
-  const stations = [];
+// Distance from a point to the route, and how far along the route that point is.
+function placeOnRoute(p, pts, cum) {
+  const kx = 111.32 * Math.cos(p.lat * Math.PI / 180), ky = 110.57;
+  let best = { off: Infinity, along: 0 };
+  for (let i = 0; i < pts.length - 1; i++) {
+    const ax = (pts[i].lon - p.lon) * kx, ay = (pts[i].lat - p.lat) * ky;
+    const bx = (pts[i + 1].lon - p.lon) * kx, by = (pts[i + 1].lat - p.lat) * ky;
+    const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    const t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+    const cx = ax + t * dx, cy = ay + t * dy, off = Math.sqrt(cx * cx + cy * cy);
+    if (off < best.off) best = { off, along: cum[i] + t * Math.sqrt(len2) };
+  }
+  return best;
+}
 
-  for (const s of stationsData) {
-    // Skip old prices
-    if (now - Date.parse(s.t) > fourteenDays) continue;
-    // Skip bad prices
-    if (s.p < 50 || s.p > 500) continue;
+async function rankRoute(o, d) {
+  const route = await getRoute(o, d);
+  const pts = route.pts, cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + haversine(pts[i - 1], pts[i]));
+  const lats = pts.map(p => p.lat), lons = pts.map(p => p.lon), pad = 0.03;
+  const box = { n: Math.max(...lats) + pad, s: Math.min(...lats) - pad, e: Math.max(...lons) + pad, w: Math.min(...lons) - pad };
+  const corridor = route.road ? ROUTE_CORRIDOR_KM : 2.5;
+  const list = [];
+  for (const s of await loadData()) {
+    if (s.lat > box.n || s.lat < box.s || s.lon > box.e || s.lon < box.w) continue;
+    const pl = placeOnRoute(s, pts, cum);
+    if (pl.off <= corridor) list.push({ ...s, offKm: Math.round(pl.off * 10) / 10, alongKm: Math.round(pl.along) });
+  }
+  return { route, ranked: scoreStations(list, s => s.offKm * ROUTE_DETOUR_FACTOR).slice(0, 60) };
+}
 
-    const dist = haversine(userPt, { lat: s.la, lon: s.lo });
-    stations.push({
-      name: s.n,
-      address: s.a,
-      lat: s.la,
-      lon: s.lo,
-      price: s.p,
-      dist,
+// ════════════ MAP ════════════
+function initMap() {
+  map = L.map('map', { zoomControl: true, attributionControl: true, zoomSnap: 0.5 }).setView([-27.47, 153.03], 12);
+  map.zoomControl.setPosition('topright');
+  setTiles();
+  cluster = L.markerClusterGroup({
+    showCoverageOnHover: false, maxClusterRadius: 48, disableClusteringAtZoom: 15, spiderfyOnMaxZoom: true,
+    iconCreateFunction: c => {
+      const ms = c.getAllChildMarkers();
+      const min = ms.reduce((m, k) => Math.min(m, k.options.price), Infinity);
+      const col = ms.find(k => k.options.price === min).options.tone;
+      return L.divIcon({ className: '', html: '<div class="clu"><span style="background:' + col + '">' + ms.length + '</span>from ' + min.toFixed(1) + '</div>', iconSize: null, iconAnchor: [40, 16] });
+    }
+  });
+  map.addLayer(cluster);
+  map.on('popupclose', () => { if (selected >= 0) markSelected(-1); });
+}
+
+function priceTones(list) {
+  const ps = list.map(s => s.price).sort((a, b) => a - b);
+  const q = f => ps[Math.min(ps.length - 1, Math.floor(f * ps.length))];
+  const t1 = q(1 / 3), t2 = q(2 / 3);
+  const css = getComputedStyle(document.documentElement);
+  const c = { cheap: css.getPropertyValue('--cheap').trim(), mid: css.getPropertyValue('--mid').trim(), dear: css.getPropertyValue('--dear').trim() };
+  return p => (ps[0] === ps[ps.length - 1]) ? c.mid : p <= t1 ? c.cheap : p <= t2 ? c.mid : c.dear;
+}
+
+function navUrl(s) {
+  let u = 'https://www.google.com/maps/dir/?api=1&travelmode=driving';
+  if (mode === 'route' && dest) u += '&destination=' + dest.lat + ',' + dest.lon + '&waypoints=' + s.lat + ',' + s.lon;
+  else u += '&destination=' + s.lat + ',' + s.lon;
+  return u;
+}
+function savingText(s) {
+  if (s.netBenefit > 0.01) return '<b class="good">Save $' + s.netBenefit.toFixed(2) + '</b>';
+  if (s.netBenefit < -0.01) return '$' + Math.abs(s.netBenefit).toFixed(2) + ' more';
+  return s.isBase ? (mode === 'route' ? 'Least detour' : 'Closest') : 'Same cost';
+}
+function distText(s) {
+  return mode === 'route'
+    ? s.alongKm + ' km along · ' + (s.offKm < 0.2 ? 'on route' : s.offKm + ' km off')
+    : s.driveKm + ' km';
+}
+function popupHtml(s) {
+  return '<div class="pop"><h3>' + esc(s.name) + '</h3><div class="ad">' + esc(s.address) + '</div>'
+    + '<div class="big"><strong>' + s.price.toFixed(1) + '<small> c/L</small></strong><span class="sv">' + savingText(s) + '</span></div>'
+    + '<div class="kv">' + distText(s) + ' · 60 L fill $' + s.fillCost.toFixed(2) + ' · price set ' + timeAgo(s.t) + '</div>'
+    + '<a class="navbtn" href="' + esc(navUrl(s)) + '" target="_blank" rel="noopener"><svg class="i"><use href="#i-nav"/></svg>Navigate</a></div>';
+}
+
+function sheetPx() {
+  if (isDesktop()) return 0;
+  const r = document.documentElement;
+  const f = r.classList.contains('sheet-full') ? 0.82 : r.classList.contains('sheet-min') ? 0 : 0.42;
+  return f ? Math.round(window.innerHeight * f) : 96;
+}
+function fitPad() {
+  return isDesktop() ? { paddingTopLeft: [60, 60], paddingBottomRight: [60, 60] }
+    : { paddingTopLeft: [30, 170], paddingBottomRight: [30, sheetPx() + 30] };
+}
+
+function drawMap(route) {
+  cluster.clearLayers();
+  stationMarkers = [];
+  [originMarker, destMarker, routeLine].forEach(l => { if (l) map.removeLayer(l); });
+  originMarker = destMarker = routeLine = null;
+  if (origin) {
+    originMarker = L.marker([origin.lat, origin.lon], { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }), zIndexOffset: 1000, keyboard: false })
+      .bindTooltip(origin.gps ? 'You are here' : esc(origin.label)).addTo(map);
+  }
+  if (route) {
+    routeLine = L.polyline(route.pts.map(p => [p.lat, p.lon]), { color: '#3b82f6', weight: 5, opacity: 0.75 }).addTo(map);
+    destMarker = L.marker([dest.lat, dest.lon], { icon: L.divIcon({ className: '', html: '<div class="dest"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false })
+      .bindTooltip(esc(dest.name)).addTo(map);
+  }
+  const tone = priceTones(rankedStations);
+  rankedStations.forEach((s, i) => {
+    const col = tone(s.price);
+    const m = L.marker([s.lat, s.lon], {
+      price: s.price, tone: col, title: s.name + ', ' + s.price.toFixed(1) + ' cents',
+      icon: L.divIcon({ className: '', html: '<div class="pin' + (i === 0 ? ' best' : '') + '" style="background:' + col + '">' + s.price.toFixed(1) + '</div>', iconSize: [56, 28], iconAnchor: [28, 14] }),
+      zIndexOffset: i === 0 ? 500 : 0
+    });
+    m.bindPopup(popupHtml(s), { autoPanPaddingTopLeft: L.point(20, isDesktop() ? 20 : 170), autoPanPaddingBottomRight: L.point(20, sheetPx() + 20), maxWidth: 280 });
+    m.on('click', () => markSelected(i, true));
+    stationMarkers.push(m);
+  });
+  cluster.addLayers(stationMarkers);
+  // Fit the view
+  let pts = [];
+  if (route) pts = route.pts.map(p => [p.lat, p.lon]);
+  else { if (origin) pts.push([origin.lat, origin.lon]); rankedStations.slice(0, 5).forEach(s => pts.push([s.lat, s.lon])); }
+  if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { ...fitPad(), maxZoom: 15 });
+  else if (pts.length) map.setView(pts[0], 14);
+}
+
+function markSelected(i, fromMap) {
+  selected = i;
+  document.querySelectorAll('.st').forEach((el, k) => el.classList.toggle('sel', k === i));
+  if (i >= 0 && fromMap) {
+    const row = document.querySelectorAll('.st')[i];
+    if (row) row.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+}
+function focusStation(i) {
+  const m = stationMarkers[i];
+  if (!m) return;
+  markSelected(i);
+  if (!isDesktop() && document.documentElement.classList.contains('sheet-full')) setSheet('peek');
+  cluster.zoomToShowLayer(m, () => { m.openPopup(); });
+}
+
+// ════════════ LIST ════════════
+function renderList() {
+  const el = $('list');
+  if (!rankedStations.length) { showEmpty(mode === 'route' ? 'No stations with recent prices along this route' : 'No stations with recent prices nearby', 'Try another place, or check back after the next price update.'); return; }
+  el.innerHTML = rankedStations.map((s, i) =>
+    '<div class="st" role="button" tabindex="0" data-i="' + i + '" aria-label="' + esc(s.name + ', ' + s.price.toFixed(1) + ' cents a litre') + '">'
+    + '<div class="rank">' + (i + 1) + '</div>'
+    + '<div class="info"><div class="nm">' + esc(s.name) + '</div><div class="meta">' + savingText(s) + ' · ' + distText(s) + '</div></div>'
+    + '<div class="pr"><strong>' + s.price.toFixed(1) + '</strong><span>c/L</span></div>'
+    + '<a class="nav" href="' + esc(navUrl(s)) + '" target="_blank" rel="noopener" aria-label="Navigate to ' + esc(s.name) + '"><svg class="i"><use href="#i-nav"/></svg></a>'
+    + '</div>').join('');
+  el.scrollTop = 0;
+}
+function showEmpty(title, text) { $('list').innerHTML = '<div class="empty"><b>' + esc(title) + '</b>' + esc(text) + '</div>'; }
+function showLoadingList() { $('list').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>'; }
+function setHead(title, sub) { $('sheet-title').textContent = title; $('sheet-sub').textContent = sub; }
+
+// ════════════ RUN ════════════
+async function run() {
+  const my = ++runId;
+  hideToast();
+  if (!origin) return;
+  if (mode === 'route' && !dest) {
+    setHead('Where are you heading?', 'Type a destination above to see stations along the drive');
+    showEmpty('No destination yet', 'Pick a saved place or search for one.');
+    rankedStations = []; drawMap(null);
+    return;
+  }
+  showLoadingList();
+  setHead(mode === 'route' ? 'Best value on the way to ' + dest.name : (origin.gps ? 'Best value near you' : 'Best value near ' + origin.label), 'Finding stations…');
+  try {
+    let route = null;
+    if (mode === 'route') { const r = await rankRoute(origin, dest); route = r.route; rankedStations = r.ranked; }
+    else rankedStations = (await rankNear(origin)).slice(0, 40);
+    if (my !== runId) return;
+    selected = -1;
+    if (mode === 'route') {
+      const trip = Math.round(route.km) + ' km' + (route.mins ? ', about ' + Math.round(route.mins) + ' min' : '');
+      setHead('Best value on the way to ' + dest.name, trip + ' · 60 L fill, detours counted' + (route.road ? '' : ' (straight line, road route unavailable)'));
+    } else {
+      setHead(origin.gps ? 'Best value near you' : 'Best value near ' + origin.label, 'Ranked on a 60 L fill, with the extra driving counted');
+    }
+    renderList();
+    drawMap(route);
+  } catch (e) {
+    if (my !== runId) return;
+    showEmpty('Something went wrong', e.message || String(e));
+  }
+}
+
+function locate(then) {
+  if (!navigator.geolocation) { toast('Location isn\'t available on this device. Search a suburb instead.'); return; }
+  $('locate').disabled = true;
+  if (!rankedStations.length) showLoadingList();
+  const waitMsg = setTimeout(() => {
+    if (!origin) { setHead('Where are you?', 'Allow location access, or search a suburb above'); showEmpty('Waiting for your location', 'Allow location for this site, or type a suburb in the search box.'); }
+    $('locate').disabled = false;
+  }, 6000);
+  navigator.geolocation.getCurrentPosition(pos => {
+    clearTimeout(waitMsg);
+    $('locate').disabled = false;
+    origin = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: 'you', gps: true };
+    if (mode === 'near') $('q').value = '', $('search').classList.remove('has-text');
+    (then || run)();
+  }, () => {
+    clearTimeout(waitMsg);
+    $('locate').disabled = false;
+    if (!origin) { setHead('Where are you?', 'Allow location access, or search a suburb above'); showEmpty('Location is off', 'Allow location for this site, or type a suburb in the search box.'); }
+    else toast('Couldn\'t get your location.');
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+}
+
+// ════════════ SEARCH ════════════
+// Place search: OpenStreetMap's Nominatim first, Photon if Nominatim is busy or unreachable.
+async function geocode(q, limit) {
+  limit = limit || 1;
+  try {
+    const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=au&addressdetails=1&limit=' + limit + '&q=' + encodeURIComponent(q + ', QLD'));
+    if (!res.ok) throw new Error('Nominatim ' + res.status);
+    return await res.json();
+  } catch (e) {
+    console.warn('Geocode fallback:', e.message);
+    const near = origin || { lat: -27.47, lon: 153.03 };
+    const res = await fetch('https://photon.komoot.io/api/?limit=' + limit + '&lang=en&lat=' + near.lat + '&lon=' + near.lon + '&bbox=137.9,-29.2,153.6,-9.0&q=' + encodeURIComponent(q));
+    if (!res.ok) throw new Error('Place search is not working right now');
+    const data = await res.json();
+    return (data.features || []).map(f => {
+      const p = f.properties || {};
+      return {
+        lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0],
+        display_name: [p.name, p.street, p.district || p.locality, p.city, p.state].filter(Boolean).join(', '),
+        address: { suburb: p.district || p.locality || p.city || '' }
+      };
     });
   }
+}
+function placeName(p) { return String(p.display_name || '').split(',')[0]; }
+function placeSub(p) { const a = p.address || {}; return a.suburb || a.town || a.city || a.county || ''; }
 
-  // Filter to within 100km, sort by distance
-  const nearby = stations.filter(s => s.dist < 100).sort((a, b) => a.dist - b.dist);
-
-  // If too many for OSRM, take the 80 closest
-  return nearby.length > 80 ? nearby.slice(0, 80) : nearby;
+function setMode(m) {
+  mode = m;
+  $('mode-near').setAttribute('aria-pressed', String(m === 'near'));
+  $('mode-route').setAttribute('aria-pressed', String(m === 'route'));
+  $('q').placeholder = m === 'near' ? 'Search a suburb, or use your location' : 'Where are you heading?';
+  $('q').value = m === 'route' && dest ? dest.name : (m === 'near' && origin && !origin.gps ? origin.label : '');
+  $('search').classList.toggle('has-text', !!$('q').value);
+  closeAc();
+  if (m === 'route' && !dest) { $('q').focus(); showSavedSuggestions(); }
+  if (origin) run(); else locate();
 }
 
-async function runRank(lat, lon) {
-  showLoading(true);
-  hideToast();
-  userLoc = { lat, lon };
-
-  try {
-    stations = await fetchStations(lat, lon);
-    if (!stations.length) { showToast('No stations found'); showLoading(false); return; }
-    const pts = stations.map(s => ({ lat: s.lat, lon: s.lon }));
-    const distances = await getDrivingDistances({ lat, lon }, pts);
-    stations.forEach((s, i) => { s.driveM = distances[i] || Math.round(s.dist * 1000); });
-    rankedStations = calcNetBenefit(stations);
-    updateMap();
-    updatePanel();
-  } catch (e) { showToast('Error: ' + e.message); }
-  showLoading(false);
-}
-
-// ════════════ PANEL ════════════
-function updatePanel() {
-  const body = document.getElementById('panel-body');
-  const title = document.getElementById('panel-title');
-  if (!rankedStations.length) { body.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-dim)">Searching...</div>'; return; }
-
-  const best = rankedStations[0];
-  const bestFillCost = '$' + best.fillCost.toFixed(2);
-  title.textContent = '#1 ' + best.name + ' - Fill ' + bestFillCost;
-
-  body.innerHTML = rankedStations.map((s, i) => {
-    const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : 'rank-3';
-    let savingsClass = 'neutral', savingsText = 'Baseline';
-    if (s.netBenefit > 0.5) { savingsClass = 'save'; savingsText = 'Save $' + s.netBenefit.toFixed(2); }
-    else if (s.netBenefit > 0.01) { savingsClass = 'save'; savingsText = 'Save $' + s.netBenefit.toFixed(2); }
-    else if (s.netBenefit < -0.01) { savingsClass = 'cost'; savingsText = 'Cost $' + Math.abs(s.netBenefit).toFixed(2); }
-
-    return '<div class="station-card" onclick="focusStation(' + i + ')">'
-      + '<div class="station-rank ' + rankClass + '">' + (i + 1) + '</div>'
-      + '<div class="station-info">'
-      + '<div class="station-name">' + s.name + '</div>'
-      + '<div class="station-address">' + s.address + '</div>'
-      + '<div class="station-savings ' + savingsClass + '">' + savingsText + '</div>'
-      + '<div class="station-meta"><span>' + s.driveKm + ' km</span><span>$' + s.fillCost.toFixed(2) + '</span></div>'
-      + '</div>'
-      + '<button class="station-nav-btn" onclick="event.stopPropagation();navigateTo(\'' + s.address.replace(/'/g, "\\'") + '\')">Navigate</button>'
-      + '</div>';
-  }).join('');
-}
-
-function focusStation(index) {
-  const s = rankedStations[index];
-  if (s) {
-    map.setView([s.lat, s.lon], 16);
-    markers.forEach(m => { const ll = m.getLatLng(); if (Math.abs(ll.lat - s.lat) < 0.001 && Math.abs(ll.lng - s.lon) < 0.001) m.openPopup(); });
+async function submitSearch() {
+  const text = $('q').value.trim();
+  closeAc();
+  if (!text) { if (mode === 'near') locate(); return; }
+  $('q').blur();
+  let place = null;
+  const saved = savedDestinations.find(d => d.name.toLowerCase() === text.toLowerCase());
+  if (pendingPick && pendingPick.name === text) place = pendingPick;
+  else if (saved) place = { lat: saved.lat, lon: saved.lon, name: saved.name };
+  else {
+    try {
+      const r = await geocode(text, 1);
+      if (!r.length) { toast('Couldn\'t find "' + text + '"'); return; }
+      place = { lat: parseFloat(r[0].lat), lon: parseFloat(r[0].lon), name: placeName(r[0]) };
+    } catch (e) { toast(e.message); return; }
   }
+  pendingPick = null;
+  $('q').value = place.name;
+  if (mode === 'near') { origin = { lat: place.lat, lon: place.lon, label: place.name, gps: false }; run(); }
+  else { dest = place; if (origin) run(); else locate(); }
 }
 
-// ════════════ GEOLOCATION ════════════
-function findMe() {
-  if (!navigator.geolocation) { showToast('Geolocation not available'); return; }
-  showLoading(true);
-  navigator.geolocation.getCurrentPosition(
-    pos => runRank(pos.coords.latitude, pos.coords.longitude),
-    err => { showLoading(false); showToast('Location access denied.'); },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
+function closeAc() { $('ac').classList.remove('open'); $('ac').innerHTML = ''; }
+function acItems(items) {
+  const ac = $('ac');
+  ac._items = items.filter(x => !x.header);
+  let k = 0;
+  ac.innerHTML = items.map(x => x.header ? '<div class="h">' + esc(x.header) + '</div>'
+    : '<button type="button" role="option" data-k="' + (k++) + '">' + esc(x.name) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>').join('');
+  ac.classList.toggle('open', items.length > 0);
+}
+function savedMatches(text) {
+  let list = savedDestinations;
+  if ($('hide-nearby').checked && origin) list = list.filter(d => haversine(origin, d) >= 1);
+  if (text) list = list.filter(d => (d.name + ' ' + d.address).toLowerCase().includes(text.toLowerCase()));
+  return list.map(d => ({ name: d.name, sub: d.address, lat: d.lat, lon: d.lon }));
+}
+function showSavedSuggestions() {
+  if (mode !== 'route') return;
+  const s = savedMatches('');
+  if (s.length) acItems([{ header: 'Saved destinations' }, ...s]);
 }
 
-// ════════════ EN ROUTE ════════════
-async function submitEnroute() {
-  const input = document.getElementById('landing-dest-input');
-  const dest = input.value.trim();
-  if (!dest) { showToast('Enter a destination'); return; }
-
-  // Check if it's a saved destination
-  let destLat, destLon, destName = dest;
-  const savedMatch = savedDestinations.find(d => d.name.toLowerCase() === dest.toLowerCase());
-  if (savedMatch) {
-    destLat = savedMatch.lat; destLon = savedMatch.lon; destName = savedMatch.name;
-  } else if (window._enrouteDest && window._enrouteDest.name === dest) {
-    destLat = window._enrouteDest.lat; destLon = window._enrouteDest.lon;
-  } else {
-    // Geocode it
-    showLoading(true);
-    try {
-      const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(dest + ', Brisbane QLD') + '&limit=1');
-      const data = await res.json();
-      if (!data.length) { showToast('Could not find that destination'); showLoading(false); return; }
-      destLat = parseFloat(data[0].lat); destLon = parseFloat(data[0].lon);
-      destName = data[0].display_name.split(',')[0];
-    } catch (e) { showToast('Error: ' + e.message); showLoading(false); return; }
-  }
-
-  currentMode = 'enroute';
-  document.getElementById('landing').classList.add('hidden');
-  document.getElementById('top-bar').classList.add('visible');
-  document.getElementById('mode-label').textContent = '🛣\uFE0F En Route';
-  document.getElementById('dest-field').classList.add('visible');
-  document.getElementById('dest-input').value = destName;
-  showMapContent();
-  window._enrouteName = destName;
-
-  if (!navigator.geolocation) { showToast('Geolocation not supported'); showLoading(false); return; }
-  navigator.geolocation.getCurrentPosition(
-    pos => { runRank(pos.coords.latitude, pos.coords.longitude).then(() => { document.getElementById('panel-title').textContent = '🛣\uFE0F ' + destName + ' - Top Picks'; }); },
-    err => { showToast('Location access denied'); },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
+// ════════════ SHEET (phone) ════════════
+function setSheet(state) {
+  const r = document.documentElement;
+  r.classList.toggle('sheet-full', state === 'full');
+  r.classList.toggle('sheet-min', state === 'min');
 }
+function sheetState() { const r = document.documentElement; return r.classList.contains('sheet-full') ? 'full' : r.classList.contains('sheet-min') ? 'min' : 'peek'; }
 
-async function goEnRoute() {
-  const input = document.getElementById('dest-input');
-  const dest = input.value.trim();
-  if (!dest) { showToast('Enter a destination'); return; }
-  if (!userLoc) { showToast('Allow location access first'); return; }
-  showLoading(true);
-  document.getElementById('autocomplete-list').classList.remove('visible');
-
-  try {
-    const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(dest + ', Brisbane QLD') + '&limit=1');
-    const data = await res.json();
-    if (!data.length) { showToast('Could not find that destination'); showLoading(false); return; }
-    await runRank(userLoc.lat, userLoc.lon);
-    document.getElementById('panel-title').textContent = '🛣\uFE0F ' + data[0].display_name.split(',')[0] + ' - Top Picks';
-  } catch (e) { showToast('Error: ' + e.message); }
-  showLoading(false);
+// ════════════ SETTINGS ════════════
+function openSettings() {
+  document.body.classList.add('settings-open');
+  $('who').textContent = userEmail ? 'Signed in as ' + userEmail : 'Not signed in';
+  const t = getThemePreference();
+  document.querySelectorAll('.themes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeValue === t)));
+  renderDests();
+  $('close-settings').focus();
 }
-
-// ════════════ AUTOCOMPLETE ════════════
-document.getElementById('dest-input').addEventListener('input', function() {
-  clearTimeout(autocompleteTimer);
-  const val = this.value.trim();
-  if (val.length < 3) { document.getElementById('autocomplete-list').classList.remove('visible'); return; }
-  autocompleteTimer = setTimeout(async () => {
-    try {
-      const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(val + ', Brisbane') + '&limit=5&addressdetails=1');
-      const data = await res.json();
-      const list = document.getElementById('autocomplete-list');
-      if (!data.length) { list.classList.remove('visible'); return; }
-      let html = '';
-      // Saved destinations that match get priority
-      const matches = savedDestinations.filter(d => d.name.toLowerCase().includes(val.toLowerCase()) || d.address.toLowerCase().includes(val.toLowerCase()));
-      if (matches.length) {
-        html += '<div class="saved-dest-header">Saved</div>';
-        html += matches.map(d => '<div onclick="document.getElementById(\'dest-input\').value=\'' + esc(d.name) + '\';document.getElementById(\'autocomplete-list\').classList.remove(\'visible\');">'
-          + '<div><strong>' + esc(d.name) + '</strong></div><div class="ac-sub">' + esc(d.address) + '</div></div>').join('');
-      }
-      html += '<div class="saved-dest-header">Search results</div>';
-      html += data.map(p => {
-        const name = p.display_name.split(',')[0];
-        const sub = p.address ? (p.address.suburb || p.address.town || p.address.city || '') : '';
-        return '<div onclick="document.getElementById(\'dest-input\').value=\'' + name.replace(/'/g, "\\'") + '\';document.getElementById(\'autocomplete-list\').classList.remove(\'visible\');">'
-          + '<div>' + name + '</div>' + (sub ? '<div class="ac-sub">' + sub + '</div>' : '') + '</div>';
-      }).join('');
-      list.innerHTML = html;
-      list.classList.add('visible');
-    } catch (e) {}
-  }, 300);
-});
-
-document.getElementById('landing-dest-input').addEventListener('input', function() {
-  clearTimeout(autocompleteTimer);
-  const val = this.value.trim();
-  // Show saved destinations when input is clicked/focused even empty
-  if (val.length < 1) { populateEnrouteSuggestions(); return; }
-  if (val.length < 3) { document.getElementById('landing-ac-list').classList.remove('visible'); return; }
-  autocompleteTimer = setTimeout(async () => {
-    try {
-      const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(val + ', Brisbane') + '&limit=5&addressdetails=1');
-      const data = await res.json();
-      const list = document.getElementById('landing-ac-list');
-      if (!data.length) { list.classList.remove('visible'); return; }
-      list.innerHTML = data.map(p => {
-        const name = p.display_name.split(',')[0];
-        const sub = p.address ? (p.address.suburb || p.address.town || p.address.city || '') : '';
-        return '<div onclick="document.getElementById(\'landing-dest-input\').value=\'' + name.replace(/'/g, "\\'") + '\';document.getElementById(\'landing-ac-list\').classList.remove(\'visible\');">'
-          + '<div>' + name + '</div>' + (sub ? '<div class="ac-sub">' + sub + '</div>' : '') + '</div>';
-      }).join('');
-      list.classList.add('visible');
-    } catch (e) {}
-  }, 300);
-});
+function closeSettings() { document.body.classList.remove('settings-open'); $('open-settings').focus(); }
+function renderDests() {
+  const el = $('dest-list');
+  if (!userEmail) { el.className = 'muted'; el.textContent = 'Sign in to save destinations.'; return; }
+  if (!savedDestinations.length) { el.className = 'muted'; el.textContent = 'No saved destinations yet.'; return; }
+  el.className = '';
+  el.innerHTML = savedDestinations.map(d => '<div class="dest-item"><div>' + esc(d.name) + '<small>' + esc(d.address) + '</small></div>'
+    + '<button type="button" data-del="' + esc(d.id) + '" aria-label="Delete ' + esc(d.name) + '"><svg class="i"><use href="#i-trash"/></svg></button></div>').join('');
+}
 
 // ════════════ UI HELPERS ════════════
-function showLoading(show) { document.getElementById('loading').classList.toggle('visible', show); }
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('visible');
-  setTimeout(() => el.classList.remove('visible'), 6000);
-}
-function hideToast() { document.getElementById('toast').classList.remove('visible'); }
+let toastTimer = null;
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 6000); }
+function hideToast() { $('toast').classList.remove('show'); }
 
 // ════════════ INIT ════════════
-document.addEventListener('DOMContentLoaded', async () => {
-  // Theme
+document.addEventListener('DOMContentLoaded', () => {
   applyTheme(getThemePreference());
-
-  // Identity
-  await getIdentity();
-  if (userEmail) {
-    await ensureProfile();
-    await loadSettings();
-    const dests = await loadDestinations();
-    savedDestinations = dests;
-  }
-
   initMap();
+  loadStatus();
+  loadData().catch(e => console.warn(e));
+  // Optional start point in the address, e.g. ?at=-27.51,153.02 (and &to=lat,lon for a route)
+  const qs = new URLSearchParams(location.search);
+  const ll = v => { const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(v || ''); return m ? { lat: +m[1], lon: +m[2] } : null; };
+  const at = ll(qs.get('at')), to = ll(qs.get('to'));
+  if (at) {
+    origin = { ...at, label: 'the pinned spot', gps: false };
+    if (to) { dest = { ...to, name: 'your destination' }; setMode('route'); } else run();
+  } else locate();
 
-  document.getElementById('panel-toggle').onclick = () => {
-    isExpanded = !isExpanded;
-    document.getElementById('panel').classList.toggle('expanded', isExpanded);
-    document.getElementById('panel-toggle').textContent = isExpanded ? '▼' : '▲';
-    setTimeout(() => map.invalidateSize(), 300);
-  };
-  document.getElementById('dest-input').onkeydown = (e) => {
-    if (e.key === 'Enter') { document.getElementById('autocomplete-list').classList.remove('visible'); goEnRoute(); }
-  };
-  document.getElementById('landing-dest-input').onkeydown = (e) => {
-    if (e.key === 'Enter') { document.getElementById('landing-ac-list').classList.remove('visible'); submitEnroute(); }
-  };
+  // Identity and saved places (non-blocking)
+  (async () => {
+    try {
+      await getIdentity();
+      if (userEmail) {
+        await ensureProfile();
+        const st = await loadSettings();
+        if (st && st.hide_nearby !== undefined) $('hide-nearby').checked = !!st.hide_nearby;
+        savedDestinations = await loadDestinations();
+      }
+    } catch (e) { console.warn('Profile load failed:', e); }
+  })();
+
+  $('mode-near').onclick = () => { if (mode !== 'near') setMode('near'); };
+  $('mode-route').onclick = () => { if (mode !== 'route') setMode('route'); };
+  $('locate').onclick = () => locate();
+  $('q-go').onclick = submitSearch;
+  $('q-clear').onclick = () => { $('q').value = ''; $('search').classList.remove('has-text'); pendingPick = null; $('q').focus(); showSavedSuggestions(); };
+  $('q').addEventListener('focus', () => { if (!$('q').value) showSavedSuggestions(); });
+  $('q').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); submitSearch(); }
+    else if (e.key === 'Escape') closeAc();
+    else if (e.key === 'ArrowDown') { const b = $('ac').querySelector('button'); if (b) { e.preventDefault(); b.focus(); } }
+  });
+  $('q').addEventListener('input', () => {
+    const text = $('q').value.trim();
+    $('search').classList.toggle('has-text', !!$('q').value);
+    pendingPick = null;
+    clearTimeout(acTimer);
+    if (!text) { closeAc(); showSavedSuggestions(); return; }
+    if (text.length < 3) { closeAc(); return; }
+    acTimer = setTimeout(async () => {
+      try {
+        const r = await geocode(text, 5);
+        if ($('q').value.trim() !== text) return;
+        const saved = savedMatches(text);
+        const items = [];
+        if (saved.length) items.push({ header: 'Saved' }, ...saved);
+        if (r.length) items.push({ header: 'Places' }, ...r.map(p => ({ name: placeName(p), sub: placeSub(p), lat: parseFloat(p.lat), lon: parseFloat(p.lon) })));
+        acItems(items);
+      } catch (e) {}
+    }, 350);
+  });
+  $('ac').addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]'); if (!b) return;
+    const it = $('ac')._items[+b.dataset.k];
+    pendingPick = { lat: it.lat, lon: it.lon, name: it.name };
+    $('q').value = it.name;
+    submitSearch();
+  });
+  $('ac').addEventListener('keydown', e => {
+    const bs = [...$('ac').querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? bs[i - 1] : $('q')).focus(); }
+    if (e.key === 'Escape') { closeAc(); $('q').focus(); }
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('#search')) closeAc(); });
+
+  // List
+  $('list').addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const row = e.target.closest('.st'); if (row) focusStation(+row.dataset.i);
+  });
+  $('list').addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('st')) { e.preventDefault(); focusStation(+e.target.dataset.i); }
+  });
+
+  // Sheet: tap to cycle, swipe to move
+  $('grab').onclick = () => setSheet(sheetState() === 'full' ? 'peek' : 'full');
+  let y0 = null;
+  const head = [$('grab'), $('sheet-head')];
+  head.forEach(el => {
+    el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (y0 == null) return;
+      const dy = e.changedTouches[0].clientY - y0; y0 = null;
+      const s = sheetState();
+      if (dy < -30) setSheet(s === 'min' ? 'peek' : 'full');
+      else if (dy > 30) setSheet(s === 'full' ? 'peek' : 'min');
+    });
+  });
+  $('sheet-head').addEventListener('click', () => { if (sheetState() === 'min') setSheet('peek'); });
+  $('sheet').addEventListener('transitionend', () => map.invalidateSize());
+  window.addEventListener('resize', () => map.invalidateSize());
+
+  // Settings
+  $('open-settings').onclick = openSettings;
+  $('close-settings').onclick = closeSettings;
+  $('scrim').onclick = closeSettings;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('settings-open')) closeSettings(); });
+  document.querySelectorAll('.themes button').forEach(b => b.onclick = () => themeChanged(b.dataset.themeValue));
+  $('hide-nearby').onchange = function () { try { saveSetting('hide_nearby', this.checked); } catch (e) {} };
+  $('dest-list').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-del]'); if (!b) return;
+    try { await deleteDestination(b.dataset.del); } catch (err) { toast('Couldn\'t delete it'); return; }
+    savedDestinations = savedDestinations.filter(d => String(d.id) !== b.dataset.del);
+    renderDests();
+  });
+  $('add-dest').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('dest-name').value.trim(), addr = $('dest-addr').value.trim();
+    if (!name || !addr) { toast('Add a name and an address'); return; }
+    if (!userEmail) { toast('Sign in to save destinations'); return; }
+    try {
+      const r = await geocode(addr, 1);
+      if (!r.length) { toast('Couldn\'t find that address'); return; }
+      const saved = await saveDestination(name, r[0].display_name, parseFloat(r[0].lat), parseFloat(r[0].lon));
+      if (saved) { savedDestinations.push(saved); renderDests(); $('add-dest').reset(); toast('Saved ' + name); }
+    } catch (err) { toast('Couldn\'t save: ' + err.message); }
+  });
 });
 </script>
 </body>

@@ -186,6 +186,9 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   #toast { left: calc(400px + (100vw - 400px) / 2); top: 24px; }
   .leaflet-control-zoom { display: block; }
 }
+/* Dark map: darken the standard tiles */
+#map.dark-tiles .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.6); }
+#map { background: var(--bg); }
 </style>
 </head>
 <body>
@@ -412,12 +415,14 @@ function effectiveDark() {
 function setTiles() {
   if (!map) return;
   const dark = effectiveDark();
-  const style = dark ? 'dark_all' : 'rastertiles/voyager';
-  if (tiles) map.removeLayer(tiles);
-  tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/' + style + '/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd', maxZoom: 20,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-  }).addTo(map);
+  if (!tiles) {
+    // Standard OpenStreetMap tiles (no key needed). Dark mode darkens them with a CSS filter.
+    tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+  }
+  map.getContainer().classList.toggle('dark-tiles', dark);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#11141a' : '#ffffff');
 }
 function themeChanged(theme) {
@@ -747,12 +752,18 @@ function locate(then) {
   if (!navigator.geolocation) { toast('Location isn\'t available on this device. Search a suburb instead.'); return; }
   $('locate').disabled = true;
   if (!rankedStations.length) showLoadingList();
+  const waitMsg = setTimeout(() => {
+    if (!origin) { setHead('Where are you?', 'Allow location access, or search a suburb above'); showEmpty('Waiting for your location', 'Allow location for this site, or type a suburb in the search box.'); }
+    $('locate').disabled = false;
+  }, 6000);
   navigator.geolocation.getCurrentPosition(pos => {
+    clearTimeout(waitMsg);
     $('locate').disabled = false;
     origin = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: 'you', gps: true };
     if (mode === 'near') $('q').value = '', $('search').classList.remove('has-text');
     (then || run)();
   }, () => {
+    clearTimeout(waitMsg);
     $('locate').disabled = false;
     if (!origin) { setHead('Where are you?', 'Allow location access, or search a suburb above'); showEmpty('Location is off', 'Allow location for this site, or type a suburb in the search box.'); }
     else toast('Couldn\'t get your location.');
@@ -760,10 +771,28 @@ function locate(then) {
 }
 
 // ════════════ SEARCH ════════════
+// Place search: OpenStreetMap's Nominatim first, Photon if Nominatim is busy or unreachable.
 async function geocode(q, limit) {
-  const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=au&addressdetails=1&limit=' + (limit || 1) + '&q=' + encodeURIComponent(q + ', QLD'));
-  if (!res.ok) throw new Error('Search failed (' + res.status + ')');
-  return res.json();
+  limit = limit || 1;
+  try {
+    const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=au&addressdetails=1&limit=' + limit + '&q=' + encodeURIComponent(q + ', QLD'));
+    if (!res.ok) throw new Error('Nominatim ' + res.status);
+    return await res.json();
+  } catch (e) {
+    console.warn('Geocode fallback:', e.message);
+    const near = origin || { lat: -27.47, lon: 153.03 };
+    const res = await fetch('https://photon.komoot.io/api/?limit=' + limit + '&lang=en&lat=' + near.lat + '&lon=' + near.lon + '&bbox=137.9,-29.2,153.6,-9.0&q=' + encodeURIComponent(q));
+    if (!res.ok) throw new Error('Place search is not working right now');
+    const data = await res.json();
+    return (data.features || []).map(f => {
+      const p = f.properties || {};
+      return {
+        lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0],
+        display_name: [p.name, p.street, p.district || p.locality, p.city, p.state].filter(Boolean).join(', '),
+        address: { suburb: p.district || p.locality || p.city || '' }
+      };
+    });
+  }
 }
 function placeName(p) { return String(p.display_name || '').split(',')[0]; }
 function placeSub(p) { const a = p.address || {}; return a.suburb || a.town || a.city || a.county || ''; }
@@ -799,7 +828,7 @@ async function submitSearch() {
   pendingPick = null;
   $('q').value = place.name;
   if (mode === 'near') { origin = { lat: place.lat, lon: place.lon, label: place.name, gps: false }; run(); }
-  else { dest = place; if (origin && origin.gps) run(); else locate(); }
+  else { dest = place; if (origin) run(); else locate(); }
 }
 
 function closeAc() { $('ac').classList.remove('open'); $('ac').innerHTML = ''; }
@@ -861,7 +890,14 @@ document.addEventListener('DOMContentLoaded', () => {
   initMap();
   loadStatus();
   loadData().catch(e => console.warn(e));
-  locate();
+  // Optional start point in the address, e.g. ?at=-27.51,153.02 (and &to=lat,lon for a route)
+  const qs = new URLSearchParams(location.search);
+  const ll = v => { const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(v || ''); return m ? { lat: +m[1], lon: +m[2] } : null; };
+  const at = ll(qs.get('at')), to = ll(qs.get('to'));
+  if (at) {
+    origin = { ...at, label: 'the pinned spot', gps: false };
+    if (to) { dest = { ...to, name: 'your destination' }; setMode('route'); } else run();
+  } else locate();
 
   // Identity and saved places (non-blocking)
   (async () => {

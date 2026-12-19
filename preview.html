@@ -53,7 +53,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .row { display: flex; gap: 8px; align-items: center; }
 .glass { background: var(--glass); border: 1px solid var(--line); box-shadow: 0 6px 20px var(--shadow); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .seg { flex: 1; display: flex; padding: 4px; border-radius: 14px; }
-.seg button { flex: 1; height: 42px; border: 0; border-radius: 10px; background: transparent; font-size: 15px; font-weight: 700; }
+.seg button { flex: 1; white-space: nowrap; height: 42px; border: 0; border-radius: 10px; background: transparent; font-size: 15px; font-weight: 700; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 800; }
 .icon-btn { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
 .search { position: relative; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 6px 0 14px; border-radius: 14px; }
@@ -126,7 +126,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .pop .big small { font-size: 13px; color: var(--dim); }
 .pop .sv { font-size: 14px; font-weight: 800; }
 .pop .kv { font-size: 13px; color: var(--dim); margin: 6px 0 12px; }
-.pop .navbtn { width: 100%; height: 44px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pop .navbtn { width: 100%; height: 44px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
 .leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--line); width: 40px !important; height: 40px !important; line-height: 40px !important; }
 .leaflet-bar a:hover { background: var(--raise); }
 .leaflet-control-attribution { background: var(--glass) !important; color: var(--dim); }
@@ -170,7 +170,8 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   #side { display: flex; flex-direction: column; position: fixed; z-index: 5; left: 0; top: 0; bottom: 0; width: 400px; background: var(--surface); border-right: 1px solid var(--line); }
   #map { left: 400px; }
   #controls { position: static; padding: 20px 22px 6px; pointer-events: auto; }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; flex: 1; }
+  .row.top { flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; flex: 1 0 100%; white-space: nowrap; margin-bottom: 4px; }
   .brand i { width: 38px; height: 38px; border-radius: 10px; background: #111827; color: #ffc629; display: flex; align-items: center; justify-content: center; }
   #controls .glass { background: var(--raise); box-shadow: none; backdrop-filter: none; border-color: transparent; }
   #controls .search.glass { background: var(--surface); border-color: var(--line); }
@@ -705,7 +706,7 @@ function renderList() {
   el.innerHTML = rankedStations.map((s, i) =>
     '<div class="st" role="button" tabindex="0" data-i="' + i + '" aria-label="' + esc(s.name + ', ' + s.price.toFixed(1) + ' cents a litre') + '">'
     + '<div class="rank">' + (i + 1) + '</div>'
-    + '<div class="info"><div class="nm">' + esc(s.name) + '</div><div class="meta">' + distText(s) + ' · ' + savingText(s) + '</div></div>'
+    + '<div class="info"><div class="nm">' + esc(s.name) + '</div><div class="meta">' + savingText(s) + ' · ' + distText(s) + '</div></div>'
     + '<div class="pr"><strong>' + s.price.toFixed(1) + '</strong><span>c/L</span></div>'
     + '<a class="nav" href="' + esc(navUrl(s)) + '" target="_blank" rel="noopener" aria-label="Navigate to ' + esc(s.name) + '"><svg class="i"><use href="#i-nav"/></svg></a>'
     + '</div>').join('');
@@ -731,7 +732,7 @@ async function run() {
   try {
     let route = null;
     if (mode === 'route') { const r = await rankRoute(origin, dest); route = r.route; rankedStations = r.ranked; }
-    else rankedStations = await rankNear(origin);
+    else rankedStations = (await rankNear(origin)).slice(0, 40);
     if (my !== runId) return;
     selected = -1;
     if (mode === 'route') {
